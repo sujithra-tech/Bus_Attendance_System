@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard - BusTrack</title>
+  <link rel="stylesheet" href="../public/css/style.css" />
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Navigation</div>
+      <a href="dashboard.html" class="sidebar-link active"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="attendance.html" class="sidebar-link"><span class="link-icon">✋</span> Mark Attendance</a>
+      <a href="history.html" class="sidebar-link"><span class="link-icon">🗓</span> Attendance History</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="margin-bottom:0.35rem; color:rgba(255,255,255,0.6); font-size:0.82rem;">Logged in as</div>
+    <div style="color:white; font-weight:600; font-size:0.9rem;" id="sidebarName">Arjun Mehta</div>
+    <a href="../login.html" style="color:rgba(255,255,255,0.45); font-size:0.8rem; display:block; margin-top:0.35rem;" onclick="sessionStorage.clear()">Logout</a>
+  </div>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none; border:none; font-size:1.4rem; cursor:pointer; display:none; color:var(--text);">☰</button>
+      <div class="topbar-title">Dashboard</div>
+    </div>
+    <div class="topbar-user">
+      <span id="todayDate" style="font-size:0.82rem;"></span>
+      <div class="user-avatar" id="userInitial">A</div>
+      <span id="topbarName">Arjun Mehta</span>
+    </div>
+  </div>
+
+  <div class="dashboard-content page-shell">
+    <div class="page-header">
+      <h1>Bus Attendance Overview</h1>
+      <p>Track your ride, route details, and parent notifications in one place.</p>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#6a5325,#b67a1f); border-radius:var(--radius-lg); padding:1.75rem 2rem; color:white;">
+      <div style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center;">
+        <div>
+          <div style="opacity:0.75; font-size:0.85rem; margin-bottom:0.25rem;">Today&apos;s Summary</div>
+          <div style="font-size:1.6rem; font-weight:800;" id="summaryText">Morning Marked | Evening Pending</div>
+          <div style="opacity:0.8; font-size:0.92rem; margin-top:0.4rem;">Your parent will receive a message each time a scan is completed.</div>
+        </div>
+        <div class="info-card" style="min-width:220px;">
+          <div class="info-label">Student Register Number</div>
+          <div class="info-value mono" id="studentRegisterNo">23UCA137</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-icon green">🌅</div><div><div class="stat-value">18</div><div class="stat-label">Morning Rides</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">🌇</div><div><div class="stat-value">17</div><div class="stat-label">Evening Rides</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">📈</div><div><div class="stat-value">85%</div><div class="stat-label">Monthly Attendance</div></div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">My Bus Details</span>
+          <span class="badge badge-success">Active Route</span>
+        </div>
+        <div class="info-grid" style="margin-bottom:1rem;">
+          <div class="info-card"><div class="info-label">Route</div><div class="info-value" id="studentRoute">Tirupur</div></div>
+          <div class="info-card"><div class="info-label">Bus Number</div><div class="info-value mono" id="studentBus">TN 28 BZ 9988</div></div>
+          <div class="info-card"><div class="info-label">Start Point</div><div class="info-value" id="studentStart">Tirupur New Bus Stand</div></div>
+          <div class="info-card"><div class="info-label">End Point</div><div class="info-value" id="studentEnd">Campus Main Gate</div></div>
+          <div class="info-card"><div class="info-label">Seats Available</div><div class="info-value" id="seatAvailability">8 / 40</div></div>
+          <div class="info-card"><div class="info-label">Boarding Time</div><div class="info-value">7:15 AM</div></div>
+        </div>
+        <div class="soft-panel">
+          <div class="info-label">Bus Stops</div>
+          <div class="chip-row" id="studentStops"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Parent Notification Preview</span>
+          <span class="badge badge-info">SMS Template</span>
+        </div>
+        <div class="message-preview" id="parentPreview">Your child has boarded the bus at 8:45 AM.</div>
+        <div class="info-grid" style="margin-top:1rem;">
+          <div class="info-card"><div class="info-label">Registered Parent Phone</div><div class="info-value mono">+91 98765 ****</div></div>
+          <div class="info-card"><div class="info-label">Last Notification</div><div class="info-value">Today 7:22 AM</div></div>
+        </div>
+        <a href="attendance.html" class="btn btn-primary btn-full" style="margin-top:1rem;">Mark Attendance</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Attendance</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Morning</th><th>Evening</th><th>Bus</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Today</td><td><span class="badge badge-success">7:22 AM</span></td><td><span class="badge badge-warning">Pending</span></td><td class="mono">TN 28 BZ 9988</td><td><span class="badge badge-warning">Partial</span></td></tr>
+            <tr><td>Yesterday</td><td><span class="badge badge-success">7:18 AM</span></td><td><span class="badge badge-success">4:32 PM</span></td><td class="mono">TN 28 BZ 9988</td><td><span class="badge badge-success">Present</span></td></tr>
+            <tr><td>28 Mar 2026</td><td><span class="badge badge-danger">Absent</span></td><td><span class="badge badge-danger">Absent</span></td><td class="mono">TN 28 BZ 9988</td><td><span class="badge badge-danger">Absent</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+const demoStudent = BusTrackConfig.demoStudent;
+const routeData = BusTrackConfig.routes;
+const studentName = sessionStorage.getItem('studentName') || demoStudent.name;
+const studentId = sessionStorage.getItem('studentId') || demoStudent.registerNumber;
+const studentRoute = sessionStorage.getItem('studentRoute') || demoStudent.route;
+const routeInfo = routeData.find(route => route.route === studentRoute) || routeData[0];
+
+document.getElementById('sidebarName').textContent = studentName;
+document.getElementById('topbarName').textContent = studentName;
+document.getElementById('userInitial').textContent = studentName[0];
+document.getElementById('studentRegisterNo').textContent = studentId;
+document.getElementById('studentRoute').textContent = routeInfo.route;
+document.getElementById('studentBus').textContent = sessionStorage.getItem('studentBusNumber') || routeInfo.busNumber;
+document.getElementById('studentStart').textContent = sessionStorage.getItem('studentStartPoint') || routeInfo.startPoint;
+document.getElementById('studentEnd').textContent = sessionStorage.getItem('studentEndPoint') || routeInfo.endPoint;
+document.getElementById('seatAvailability').textContent = `${routeInfo.availableSeats} / ${routeInfo.totalSeats}`;
+document.getElementById('studentStops').innerHTML = routeInfo.stops.map(stop => `<span class="chip">${stop}</span>`).join('');
+document.getElementById('parentPreview').textContent = `${studentName.split(' ')[0] ? 'Your child has boarded the bus at 8:45 AM.' : demoStudent.parentMessagePreview}`;
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'2-digit', month:'short', year:'numeric' });
+
+if (window.innerWidth <= 900) document.getElementById('sidebarToggle').style.display = 'block';
+window.addEventListener('resize', () => {
+  document.getElementById('sidebarToggle').style.display = window.innerWidth <= 900 ? 'block' : 'none';
+});
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('active');
+});
+document.getElementById('overlay').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+});
+</script>
+</body>
+</html>

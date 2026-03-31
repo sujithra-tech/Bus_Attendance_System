@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusTrack – Automated Bus Attendance System</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>" />
+</head>
+<body>
+
+<!-- ======== Navbar ======== -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <div class="brand-icon">🚌</div>
+    BusTrack
+  </a>
+  <button class="hamburger" aria-label="Menu">☰</button>
+  <ul class="navbar-links">
+    <li><a href="index.html" class="active">About</a></li>
+    <li><a href="routes.html">Routes</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="login.html" class="btn-nav">Login →</a></li>
+  </ul>
+</nav>
+
+<!-- ======== Hero ======== -->
+<section class="hero">
+  <div class="hero-badge">🔒 Smart & Secure Student Transport</div>
+  <h1>Know When Your Child<br>Boards the Bus</h1>
+  <p>Automated fingerprint-based attendance with instant SMS alerts to parents — keeping students safe every single ride.</p>
+  <div class="hero-actions">
+    <a href="login.html" class="btn btn-lg btn-hero">Get Started →</a>
+    <a href="#how-it-works" class="btn btn-lg btn-hero-outline">How It Works</a>
+  </div>
+</section>
+
+<!-- ======== Stats Bar ======== -->
+<div style="background:var(--surface); border-bottom:1.5px solid var(--border); padding:1.5rem 2rem;">
+  <div style="max-width:1100px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:2.5rem;">
+    <div style="text-align:center;">
+      <div style="font-size:1.8rem; font-weight:800; color:var(--primary);">500+</div>
+      <div style="font-size:0.85rem; color:var(--text-muted);">Students Tracked</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:1.8rem; font-weight:800; color:var(--primary);">12</div>
+      <div style="font-size:0.85rem; color:var(--text-muted);">Bus Routes</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:1.8rem; font-weight:800; color:var(--primary);">99.8%</div>
+      <div style="font-size:0.85rem; color:var(--text-muted);">Uptime</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:1.8rem; font-weight:800; color:var(--primary)">&lt;5s</div>
+      <div style="font-size:0.85rem; color:var(--text-muted);">SMS Delivery</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== Features ======== -->
+<section class="section" id="how-it-works">
+  <div class="text-center mb-2">
+    <div style="display:inline-block; background:var(--surface2); border:1.5px solid var(--border); border-radius:999px; padding:0.3rem 1rem; font-size:0.82rem; font-weight:600; color:var(--primary); margin-bottom:1rem;">HOW IT WORKS</div>
+    <p class="section-title">Safe Rides, Smart Tracking</p>
+    <p class="section-sub">Our biometric system ensures every student is accounted for — from morning pickup to evening drop.</p>
+  </div>
+  <div class="grid-3">
+    <div class="feature-card">
+      <div class="feature-icon">🖐️</div>
+      <h3>Fingerprint Scan</h3>
+      <p>Students scan their fingerprint on the Mantra MFS100 device when boarding the bus. No cards, no confusion.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant Matching</h3>
+      <p>The system instantly matches the fingerprint to the student record and marks attendance in real time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Parent SMS Alert</h3>
+      <p>Parents receive an instant SMS notification as soon as their child boards or exits the school bus.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Admin Dashboard</h3>
+      <p>Admins can view full attendance logs, generate reports, manage routes, and monitor alerts in one place.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Absence Alerts</h3>
+      <p>If a student doesn't board, the system flags the absence and notifies the parent and school administration.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3>Secure & Private</h3>
+      <p>All data is encrypted. Fingerprint templates are stored securely — no raw images ever saved.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== How Process Works ======== -->
+<div style="background:var(--surface); border-top:1.5px solid var(--border); border-bottom:1.5px solid var(--border); padding:4rem 2rem;">
+  <div style="max-width:900px; margin:0 auto; text-align:center;">
+    <p class="section-title" style="margin-bottom:0.5rem;">The Full Journey</p>
+    <p class="section-sub">From fingerprint to parent notification in under 5 seconds</p>
+    <div style="display:flex; flex-wrap:wrap; gap:0; justify-content:center; margin-top:2.5rem;">
+      <div class="step-item" style="flex:1; min-width:160px; padding:0 1rem; position:relative;">
+        <div style="width:56px; height:56px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:white; font-weight:800; font-size:1.2rem;">1</div>
+        <h4 style="font-weight:700; margin-bottom:0.4rem;">Student Boards</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Student places finger on MFS100 device</p>
+      </div>
+      <div style="display:flex; align-items:center; padding-bottom:2rem; color:var(--border); font-size:1.5rem; min-width:30px; justify-content:center;">→</div>
+      <div class="step-item" style="flex:1; min-width:160px; padding:0 1rem;">
+        <div style="width:56px; height:56px; background:var(--primary-light); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:white; font-weight:800; font-size:1.2rem;">2</div>
+        <h4 style="font-weight:700; margin-bottom:0.4rem;">RD Service</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Captures & encodes biometric data</p>
+      </div>
+      <div style="display:flex; align-items:center; padding-bottom:2rem; color:var(--border); font-size:1.5rem; min-width:30px; justify-content:center;">→</div>
+      <div class="step-item" style="flex:1; min-width:160px; padding:0 1rem;">
+        <div style="width:56px; height:56px; background:var(--success); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:white; font-weight:800; font-size:1.2rem;">3</div>
+        <h4 style="font-weight:700; margin-bottom:0.4rem;">PHP API</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Matches student & logs attendance</p>
+      </div>
+      <div style="display:flex; align-items:center; padding-bottom:2rem; color:var(--border); font-size:1.5rem; min-width:30px; justify-content:center;">→</div>
+      <div class="step-item" style="flex:1; min-width:160px; padding:0 1rem;">
+        <div style="width:56px; height:56px; background:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:white; font-weight:800; font-size:1.2rem;">4</div>
+        <h4 style="font-weight:700; margin-bottom:0.4rem;">SMS Sent</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Parent notified instantly via SMS</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== CTA ======== -->
+<section class="section" style="text-align:center;">
+  <div style="background:linear-gradient(135deg,#6a5325,#b67a1f); border-radius:var(--radius-lg); padding:3.5rem 2rem; color:white; position:relative; overflow:hidden;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:0.75rem;">Ready to Make Your School Safer?</h2>
+    <p style="opacity:0.85; margin-bottom:2rem; font-size:1.05rem;">Students, log in to view your attendance. Admins, manage everything from one dashboard.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="login.html?role=student" class="btn btn-lg btn-hero">Student Login</a>
+      <a href="login.html?role=admin" class="btn btn-lg btn-hero-outline">Admin Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- ======== Footer ======== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">🚌 BusTrack</div>
+        <p class="footer-desc">Automated bus attendance & parent notification system powered by biometric technology.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="index.html">About</a></li>
+          <li><a href="routes.html">Routes</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">System</div>
+        <ul class="footer-links">
+          <li><a href="#">Fingerprint Setup</a></li>
+          <li><a href="#">SMS Integration</a></li>
+          <li><a href="#">Admin Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Contact</div>
+        <ul class="footer-links">
+          <li><a href="mailto:admin@bustrack.school">admin@bustrack.school</a></li>
+          <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+          <li><a href="#">Mon–Sat, 8AM–5PM</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 BusTrack. Automated Bus Attendance System. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="public/js/main.js"></script>
+</body>
+</html>

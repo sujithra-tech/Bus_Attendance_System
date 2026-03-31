@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - BusTrack</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+  <style>
+    body { background: linear-gradient(135deg, #5a431a 0%, #8a6222 55%, #b67a1f 100%); min-height: 100vh; display: flex; flex-direction: column; }
+    .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .login-box { background: white; border-radius: 22px; padding: 2.5rem; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .role-tabs { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 1.75rem; }
+    .role-tab { flex: 1; padding: 0.6rem; text-align: center; border-radius: 8px; font-weight: 600; font-size: 0.92rem; cursor: pointer; color: var(--text-muted); transition: all 0.2s; border: none; background: none; }
+    .role-tab.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .login-logo { text-align: center; margin-bottom: 2rem; }
+    .login-logo .logo-icon { width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; }
+    .login-logo h1 { font-weight: 800; font-size: 1.5rem; color: var(--text); }
+    .login-logo p { color: var(--text-muted); font-size: 0.88rem; }
+    .show-pass { position: relative; }
+    .show-pass .toggle-eye { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); font-size: 1rem; border: none; background: none; }
+  </style>
+</head>
+<body>
+<div style="background:rgba(255,255,255,0.1); padding:0.85rem 2rem; display:flex; align-items:center; justify-content:space-between;">
+  <a href="index.html" style="color:white; font-weight:800; font-size:1.1rem; display:flex; align-items:center; gap:0.5rem; text-decoration:none;">BusTrack</a>
+  <a href="index.html" style="color:rgba(255,255,255,0.8); font-size:0.9rem; text-decoration:none;">Back to Home</a>
+</div>
+
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🚌</div>
+      <h1>Welcome Back</h1>
+      <p>Use your student register number or admin username to continue</p>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tabStudent" onclick="switchRole('student')">Student</button>
+      <button class="role-tab" id="tabAdmin" onclick="switchRole('admin')">Admin</button>
+    </div>
+
+    <div id="loginAlert"></div>
+
+    <div class="soft-panel" style="margin-bottom:1rem;">
+      <div class="info-label" id="idHelperLabel">Student Access</div>
+      <div class="info-value" id="idHelperText">Sign in using your register number, for example `23UCA137`.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="idLabel">Student Register Number</label>
+      <input type="text" id="loginId" class="form-control" placeholder="Enter your register number" />
+    </div>
+
+    <div class="form-group show-pass">
+      <label class="form-label">Password</label>
+      <input type="password" id="loginPass" class="form-control" placeholder="Enter your password" />
+      <button class="toggle-eye" type="button" onclick="togglePass()">👁</button>
+    </div>
+
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()" id="loginBtn">Login</button>
+
+    <div class="soft-panel" style="margin-top:1.25rem;">
+      <div class="info-label">Demo Credentials</div>
+      <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.7;">
+        Student: <span class="mono">23UCA137</span> / <span class="mono">student123</span><br>
+        Admin: <span class="mono">admin</span> / <span class="mono">admin123</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="public/js/main.js"></script>
+<script>
+let currentRole = 'student';
+const demoStudent = BusTrackConfig.demoStudent;
+const urlRole = new URLSearchParams(window.location.search).get('role');
+if (urlRole === 'admin') switchRole('admin');
+
+function switchRole(role) {
+  currentRole = role;
+  document.getElementById('tabStudent').classList.toggle('active', role === 'student');
+  document.getElementById('tabAdmin').classList.toggle('active', role === 'admin');
+  document.getElementById('idLabel').textContent = role === 'student' ? 'Student Register Number' : 'Admin Username';
+  document.getElementById('loginId').placeholder = role === 'student' ? 'Enter your register number' : 'Enter admin username';
+  document.getElementById('idHelperLabel').textContent = role === 'student' ? 'Student Access' : 'Admin Access';
+  document.getElementById('idHelperText').textContent = role === 'student'
+    ? 'Sign in using your register number, for example 23UCA137.'
+    : 'Use the admin username configured in the backend database.';
+}
+
+function togglePass() {
+  const p = document.getElementById('loginPass');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+async function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const alertDiv = document.getElementById('loginAlert');
+  const btn = document.getElementById('loginBtn');
+
+  if (!id || !pass) {
+    alertDiv.innerHTML = '<div class="alert alert-danger">Please enter your login ID and password.</div>';
+    return;
+  }
+
+  btn.innerHTML = '<span class="spinner"></span> Logging in...';
+  btn.disabled = true;
+
+  try {
+    const formData = new FormData();
+    formData.append('id', id);
+    formData.append('password', pass);
+    formData.append('role', currentRole);
+
+    const res = await fetch('backend/api/login.php', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!data.success) throw new Error(data.message || 'Login failed');
+
+    sessionStorage.setItem('role', data.role);
+    if (data.role === 'student') {
+      sessionStorage.setItem('studentId', data.student_id);
+      sessionStorage.setItem('studentName', data.name);
+      sessionStorage.setItem('studentRoute', data.route || demoStudent.route);
+      sessionStorage.setItem('studentBusNumber', data.bus_number || demoStudent.busNumber);
+      sessionStorage.setItem('studentStartPoint', data.start_point || demoStudent.startPoint);
+      sessionStorage.setItem('studentEndPoint', data.end_point || demoStudent.endPoint);
+      sessionStorage.setItem('studentSeats', data.total_seats || 40);
+    }
+    window.location.href = data.redirect;
+    return;
+  } catch (error) {
+    const isDemoStudent = currentRole === 'student' && id === demoStudent.registerNumber && pass === 'student123';
+    const isDemoAdmin = currentRole === 'admin' && id === 'admin' && pass === 'admin123';
+
+    if (isDemoStudent || isDemoAdmin) {
+      sessionStorage.setItem('role', currentRole);
+      if (isDemoStudent) {
+        sessionStorage.setItem('studentId', demoStudent.registerNumber);
+        sessionStorage.setItem('studentName', demoStudent.name);
+        sessionStorage.setItem('studentRoute', demoStudent.route);
+        sessionStorage.setItem('studentBusNumber', demoStudent.busNumber);
+        sessionStorage.setItem('studentStartPoint', demoStudent.startPoint);
+        sessionStorage.setItem('studentEndPoint', demoStudent.endPoint);
+        sessionStorage.setItem('studentSeats', 40);
+        window.location.href = 'student/dashboard.html';
+      } else {
+        window.location.href = 'admin/dashboard.html';
+      }
+      return;
+    }
+
+    alertDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+    btn.innerHTML = 'Login';
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

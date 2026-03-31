@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - BusTrack</title>
+  <link rel="stylesheet" href="../public/css/style.css" />
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack Admin</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Management</div>
+      <a href="dashboard.html" class="sidebar-link active"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="students.html" class="sidebar-link"><span class="link-icon">👥</span> Students</a>
+      <a href="attendance.html" class="sidebar-link"><span class="link-icon">📋</span> Attendance Report</a>
+    </div>
+  </nav>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text);">☰</button>
+      <div class="topbar-title">Admin Dashboard</div>
+    </div>
+    <div class="topbar-user">
+      <span id="todayDate" style="font-size:0.82rem;"></span>
+      <div class="user-avatar">AD</div>
+      <span>Administrator</span>
+    </div>
+  </div>
+
+  <div class="dashboard-content page-shell">
+    <div class="page-header">
+      <h1>Transport Operations Overview</h1>
+      <p>Monitor register-number-based attendance, route health, and parent messaging from a single screen.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card"><div class="stat-icon blue">👥</div><div><div class="stat-value">247</div><div class="stat-label">Total Students</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-value">221</div><div class="stat-label">Present Today</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">📱</div><div><div class="stat-value">89</div><div class="stat-label">Parent Messages Sent</div></div></div>
+    </div>
+
+    <div class="bus-stat-grid" id="routeSummary"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Parent Notification Preview</span></div>
+        <div class="message-preview">Your child has boarded the bus at 8:45 AM.</div>
+        <div class="soft-panel" style="margin-top:1rem;">
+          <div class="info-label">Current Flow</div>
+          <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.7;">MFS100 scan → Python fingerprint handler → PHP attendance API → SMS log entry → parent message dispatch.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Quick Access</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <a href="students.html" class="btn btn-secondary">Manage Students</a>
+          <a href="attendance.html" class="btn btn-secondary">View Attendance</a>
+          <a href="../routes.html" class="btn btn-secondary">Public Routes</a>
+          <a href="../login.html" class="btn btn-secondary">Back to Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'2-digit', month:'short', year:'numeric' });
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('active');
+});
+document.getElementById('overlay').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+});
+
+document.getElementById('routeSummary').innerHTML = BusTrackConfig.routes.map(route => `
+  <div class="bus-stat-card">
+    <span class="badge badge-info">${route.route}</span>
+    <h3 style="margin-top:0.6rem;">${route.busNumber}</h3>
+    <div class="route-line">${route.startPoint} → ${route.endPoint}</div>
+    <div class="metric-row"><span>Total Seats</span><strong>${route.totalSeats}</strong></div>
+    <div class="metric-row"><span>Available Seats</span><strong>${route.availableSeats}</strong></div>
+    <div class="metric-row"><span>Assigned Students</span><strong>${route.assignedStudents}</strong></div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

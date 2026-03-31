@@ -1,0 +1,5 @@
+# BusTrack Python Dependencies
+# Install with: pip install -r requirements.txt
+
+requests>=2.31.0     # HTTP requests to RD Service and PHP API
+xmltodict>=0.13.0    # Parse XML from RD Service responses

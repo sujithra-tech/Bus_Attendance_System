@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact – BusTrack</title>
+  <link rel="stylesheet" href="public/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand"><div class="brand-icon">🚌</div>BusTrack</a>
+  <button class="hamburger">☰</button>
+  <ul class="navbar-links">
+    <li><a href="index.html">About</a></li>
+    <li><a href="routes.html">Routes</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+    <li><a href="login.html" class="btn-nav">Login →</a></li>
+  </ul>
+</nav>
+
+<div style="background:linear-gradient(135deg,#0f4f9a,#1a6fc4); padding:3rem 2rem; color:white; text-align:center;">
+  <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:0.5rem;">Get in Touch</h1>
+  <p style="opacity:0.85;">We're here to help parents, students, and staff.</p>
+</div>
+
+<section class="section">
+  <div class="grid-2">
+
+    <!-- Contact Form -->
+    <div>
+      <div class="card card-elevated">
+        <h2 style="font-weight:800; font-size:1.25rem; margin-bottom:1.5rem;">Send a Message</h2>
+        <div id="formAlert"></div>
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" id="contactName" class="form-control" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="contactEmail" class="form-control" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" id="contactPhone" class="form-control" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-control" id="contactSubject">
+            <option value="">Select a subject</option>
+            <option>Route Inquiry</option>
+            <option>Attendance Issue</option>
+            <option>SMS Not Received</option>
+            <option>Technical Support</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-control" id="contactMsg" rows="4" placeholder="Describe your query..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="submitContact()">Send Message ✉️</button>
+      </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div>
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="font-size:2rem; margin-bottom:0.75rem;">📞</div>
+        <h3 style="font-weight:700; margin-bottom:0.4rem;">Phone</h3>
+        <p style="color:var(--text-muted); margin-bottom:0.5rem; font-size:0.9rem;">Call us during office hours</p>
+        <a href="tel:+919876543210" style="font-weight:700; font-size:1.05rem; color:var(--primary);">+91 98765 43210</a><br>
+        <a href="tel:+919876543211" style="font-weight:600; color:var(--text-muted); font-size:0.9rem;">+91 98765 43211 (Alternate)</a>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="font-size:2rem; margin-bottom:0.75rem;">✉️</div>
+        <h3 style="font-weight:700; margin-bottom:0.4rem;">Email</h3>
+        <p style="color:var(--text-muted); margin-bottom:0.5rem; font-size:0.9rem;">We respond within 24 hours</p>
+        <a href="mailto:admin@bustrack.school" style="font-weight:700; color:var(--primary);">admin@bustrack.school</a><br>
+        <a href="mailto:support@bustrack.school" style="color:var(--text-muted); font-size:0.9rem;">support@bustrack.school</a>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="font-size:2rem; margin-bottom:0.75rem;">🕐</div>
+        <h3 style="font-weight:700; margin-bottom:0.4rem;">Office Hours</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.8;">
+          Monday – Friday: <strong style="color:var(--text);">8:00 AM – 5:00 PM</strong><br>
+          Saturday: <strong style="color:var(--text);">9:00 AM – 1:00 PM</strong><br>
+          Sunday: <strong style="color:var(--text);">Closed</strong>
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="font-size:2rem; margin-bottom:0.75rem;">📍</div>
+        <h3 style="font-weight:700; margin-bottom:0.4rem;">Office Address</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.8;">
+          Transport Department<br>
+          City Public School, Block C<br>
+          MG Road, Sector 5<br>
+          City – 110001
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="footer-brand">🚌 BusTrack</div><p class="footer-desc">Automated bus attendance & parent notification system.</p></div>
+    </div>
+    <div class="footer-bottom">© 2025 BusTrack. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="public/js/main.js"></script>
+<script>
+function submitContact() {
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const msg = document.getElementById('contactMsg').value.trim();
+  const alertDiv = document.getElementById('formAlert');
+  if (!name || !email || !msg) {
+    alertDiv.innerHTML = '<div class="alert alert-danger">⚠️ Please fill in Name, Email, and Message.</div>';
+    return;
+  }
+  alertDiv.innerHTML = '<div class="alert alert-success">✅ Message sent! We\'ll get back to you within 24 hours.</div>';
+  // In production: POST to backend/api/contact.php
+  ['contactName','contactEmail','contactPhone','contactMsg'].forEach(id => document.getElementById(id).value = '');
+}
+</script>
+</body>
+</html>

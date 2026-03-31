@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance History – BusTrack</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Navigation</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="attendance.html" class="sidebar-link"><span class="link-icon">✋</span> Mark Attendance</a>
+      <a href="history.html" class="sidebar-link active"><span class="link-icon">📅</span> Attendance History</a>
+      <a href="businfo.html" class="sidebar-link"><span class="link-icon">🚌</span> My Bus Info</a>
+      <a href="notifications.html" class="sidebar-link"><span class="link-icon">🔔</span> Notifications</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="color:rgba(255,255,255,0.6); font-size:0.82rem;">Logged in as</div>
+    <div style="color:white; font-weight:600; font-size:0.9rem;" id="sidebarName">Arjun Mehta</div>
+    <a href="../login.html" style="color:rgba(255,255,255,0.45); font-size:0.8rem; display:block; margin-top:0.35rem;" onclick="sessionStorage.clear()">Logout →</a>
+  </div>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text);">☰</button>
+      <div class="topbar-title">Attendance History</div>
+    </div>
+    <div class="topbar-user"><div class="user-avatar" id="userInitial">A</div><span id="topbarName">Arjun Mehta</span></div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="page-header"><h1>My Attendance History 📅</h1><p>View your complete bus boarding records.</p></div>
+
+    <!-- Summary Cards -->
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-value">18</div><div class="stat-label">Days Present</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">❌</div><div><div class="stat-value">3</div><div class="stat-label">Days Absent</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">📊</div><div><div class="stat-value">85%</div><div class="stat-label">Attendance Rate</div></div></div>
+    </div>
+
+    <!-- Month Filter -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Month</label>
+          <select class="form-control" id="monthFilter" onchange="loadHistory()" style="margin-bottom:0;">
+            <option value="2025-06">June 2025</option>
+            <option value="2025-05">May 2025</option>
+            <option value="2025-04">April 2025</option>
+            <option value="2025-03">March 2025</option>
+          </select>
+        </div>
+        <div style="margin-top:1.35rem;"><button class="btn btn-secondary" onclick="loadHistory()">🔄 Refresh</button></div>
+      </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 Monthly Records</span>
+        <span style="font-size:0.85rem; color:var(--text-muted);">Showing June 2025</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Day</th><th>Morning</th><th>Morning Time</th><th>Evening</th><th>Evening Time</th><th>Status</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+const name = sessionStorage.getItem('studentName') || 'Arjun Mehta';
+document.getElementById('sidebarName').textContent = name;
+document.getElementById('topbarName').textContent = name;
+document.getElementById('userInitial').textContent = name[0];
+document.getElementById('sidebarToggle').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('active');});
+document.getElementById('overlay').addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');});
+
+// Demo data
+const demoRecords = [
+  { date:'2025-06-15', morning:1, morning_time:'07:22', evening:0, evening_time:null },
+  { date:'2025-06-14', morning:1, morning_time:'07:18', evening:1, evening_time:'16:32' },
+  { date:'2025-06-13', morning:0, morning_time:null,    evening:0, evening_time:null   },
+  { date:'2025-06-12', morning:1, morning_time:'07:20', evening:1, evening_time:'16:28' },
+  { date:'2025-06-11', morning:1, morning_time:'07:25', evening:1, evening_time:'16:35' },
+  { date:'2025-06-10', morning:1, morning_time:'07:15', evening:1, evening_time:'16:30' },
+  { date:'2025-06-09', morning:0, morning_time:null,    evening:0, evening_time:null   },
+  { date:'2025-06-08', morning:1, morning_time:'07:22', evening:0, evening_time:null   },
+  { date:'2025-06-07', morning:1, morning_time:'07:19', evening:1, evening_time:'16:40' },
+];
+
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function loadHistory() {
+  const tbody = document.getElementById('historyBody');
+  // In production: fetch from /backend/api/attendance.php?student_id=STU001&month=2025-06
+  tbody.innerHTML = demoRecords.map(r => {
+    const d = new Date(r.date);
+    const day = days[d.getDay()];
+    const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+    const status = isWeekend ? 'Weekend' : (r.morning && r.evening) ? 'Present' : (!r.morning && !r.evening) ? 'Absent' : 'Partial';
+    const statusBadge = {
+      'Present': '<span class="badge badge-success">✅ Present</span>',
+      'Absent':  '<span class="badge badge-danger">✗ Absent</span>',
+      'Partial': '<span class="badge badge-warning">⚠️ Partial</span>',
+      'Weekend': '<span class="badge" style="background:#f3f4f6;color:#6b7280;">Weekend</span>',
+    }[status];
+    return `<tr>
+      <td style="font-weight:600;">${r.date}</td>
+      <td style="color:var(--text-muted);">${day}</td>
+      <td>${r.morning ? '<span class="badge badge-success">✅</span>' : isWeekend ? '-' : '<span class="badge badge-danger">✗</span>'}</td>
+      <td class="mono" style="color:var(--text-muted);">${r.morning_time || '--'}</td>
+      <td>${r.evening ? '<span class="badge badge-success">✅</span>' : isWeekend ? '-' : r.morning ? '<span class="badge badge-warning">⏳</span>' : '<span class="badge badge-danger">✗</span>'}</td>
+      <td class="mono" style="color:var(--text-muted);">${r.evening_time || '--'}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('');
+}
+loadHistory();
+</script>
+</body>
+</html>

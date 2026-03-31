@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Report - BusTrack Admin</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack Admin</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Management</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="students.html" class="sidebar-link"><span class="link-icon">👥</span> Students</a>
+      <a href="attendance.html" class="sidebar-link active"><span class="link-icon">📋</span> Attendance Report</a>
+    </div>
+  </nav>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text);">☰</button>
+      <div class="topbar-title">Attendance Report</div>
+    </div>
+    <div class="topbar-user"><div class="user-avatar">AD</div><span>Administrator</span></div>
+  </div>
+
+  <div class="dashboard-content page-shell">
+    <div class="page-header">
+      <h1>Bus-wise Attendance View</h1>
+      <p>Filter attendance by route or bus number and review live seat availability for each bus.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" id="reportDate" style="margin-bottom:0;" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Route</label>
+          <select class="form-control" id="reportRoute" style="margin-bottom:0;"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Bus Number</label>
+          <select class="form-control" id="reportBus" style="margin-bottom:0;"></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="reportStatus" style="margin-bottom:0;">
+            <option value="">All</option>
+            <option value="present">Present</option>
+            <option value="partial">Partial</option>
+            <option value="absent">Absent</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="renderAttendance()">Generate</button>
+      </div>
+    </div>
+
+    <div class="bus-stat-grid" id="busSummary"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Detailed Attendance</span>
+        <span id="tableCaption" style="font-size:0.85rem; color:var(--text-muted);">Showing all buses</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Register No</th>
+              <th>Name</th>
+              <th>Route</th>
+              <th>Bus Number</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Morning</th>
+              <th>Evening</th>
+              <th>Status</th>
+              <th>Parent SMS Preview</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+const routeData = BusTrackConfig.routes;
+const attendanceRows = [
+  { registerNo: '23UCA137', name: 'Arjun Mehta', route: 'Tirupur', busNumber: 'TN 28 BZ 9988', start: 'Tirupur New Bus Stand', end: 'Campus Main Gate', morning: '7:22 AM', evening: '', status: 'partial', sms: 'Your child has boarded the bus at 8:45 AM.' },
+  { registerNo: '23UCS118', name: 'Priya Sharma', route: 'Padiyur', busNumber: 'TN 28 CA 4521', start: 'Padiyur Junction', end: 'Campus Main Gate', morning: '6:58 AM', evening: '4:35 PM', status: 'present', sms: 'Your child has boarded the evening bus at 4:35 PM and is on the way home.' },
+  { registerNo: '23UCA142', name: 'Ravi Kumar', route: 'Tirupur', busNumber: 'TN 28 BZ 9988', start: 'Tirupur New Bus Stand', end: 'Campus Main Gate', morning: '', evening: '', status: 'absent', sms: 'Your child was absent from both scans today.' },
+  { registerNo: '23UCS121', name: 'Anjali Patel', route: 'Avinashi', busNumber: 'TN 39 AK 7712', start: 'Avinashi Bus Stand', end: 'Campus Main Gate', morning: '7:31 AM', evening: '', status: 'partial', sms: 'Your child has boarded the bus at 7:31 AM.' },
+  { registerNo: '23UCA155', name: 'Suresh Verma', route: 'Palladam', busNumber: 'TN 37 CQ 1034', start: 'Palladam Depot', end: 'Campus Main Gate', morning: '7:02 AM', evening: '4:58 PM', status: 'present', sms: 'Your child has boarded the evening bus at 4:58 PM and is on the way home.' }
+];
+
+document.getElementById('reportDate').valueAsDate = new Date();
+document.getElementById('sidebarToggle').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('active');});
+document.getElementById('overlay').addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');});
+
+function populateFilters() {
+  const routeOptions = ['<option value="">All Routes</option>'].concat(routeData.map(route => `<option value="${route.route}">${route.route}</option>`));
+  const busOptions = ['<option value="">All Buses</option>'].concat(routeData.map(route => `<option value="${route.busNumber}">${route.busNumber}</option>`));
+  document.getElementById('reportRoute').innerHTML = routeOptions.join('');
+  document.getElementById('reportBus').innerHTML = busOptions.join('');
+}
+
+function statusBadge(status) {
+  if (status === 'present') return '<span class="badge badge-success">Present</span>';
+  if (status === 'partial') return '<span class="badge badge-warning">Partial</span>';
+  return '<span class="badge badge-danger">Absent</span>';
+}
+
+function renderAttendance() {
+  const route = document.getElementById('reportRoute').value;
+  const bus = document.getElementById('reportBus').value;
+  const status = document.getElementById('reportStatus').value;
+  const filtered = attendanceRows.filter(row => (!route || row.route === route) && (!bus || row.busNumber === bus) && (!status || row.status === status));
+
+  const summarySource = routeData.filter(item => !route || item.route === route).filter(item => !bus || item.busNumber === bus);
+  document.getElementById('busSummary').innerHTML = summarySource.map(item => {
+    const routeRows = filtered.filter(row => row.busNumber === item.busNumber);
+    const presentCount = routeRows.filter(row => row.status === 'present').length;
+    const partialCount = routeRows.filter(row => row.status === 'partial').length;
+    const occupied = routeRows.filter(row => row.morning || row.evening).length;
+    const available = Math.max(item.totalSeats - occupied, 0);
+    return `
+      <div class="bus-stat-card">
+        <span class="badge badge-info">${item.route}</span>
+        <h3 style="margin-top:0.65rem;">${item.busNumber}</h3>
+        <div class="route-line">${item.startPoint} → ${item.endPoint}</div>
+        <div class="metric-row"><span>Seats Available</span><strong>${available} / ${item.totalSeats}</strong></div>
+        <div class="metric-row"><span>Fully Present</span><strong>${presentCount}</strong></div>
+        <div class="metric-row"><span>Partial</span><strong>${partialCount}</strong></div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('reportBody').innerHTML = filtered.map(row => `
+    <tr>
+      <td class="mono">${row.registerNo}</td>
+      <td><strong>${row.name}</strong></td>
+      <td>${row.route}</td>
+      <td class="mono">${row.busNumber}</td>
+      <td>${row.start}</td>
+      <td>${row.end}</td>
+      <td>${row.morning ? `<span class="badge badge-success">${row.morning}</span>` : '<span class="badge badge-danger">Absent</span>'}</td>
+      <td>${row.evening ? `<span class="badge badge-success">${row.evening}</span>` : (row.status === 'partial' ? '<span class="badge badge-warning">Pending</span>' : '<span class="badge badge-danger">Absent</span>')}</td>
+      <td>${statusBadge(row.status)}</td>
+      <td style="min-width:260px;">${row.sms}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('tableCaption').textContent = filtered.length ? `Showing ${filtered.length} attendance records` : 'No records for the selected filters';
+}
+
+populateFilters();
+renderAttendance();
+</script>
+</body>
+</html>

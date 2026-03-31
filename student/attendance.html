@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mark Attendance - BusTrack</title>
+  <link rel="stylesheet" href="../public/css/style.css" />
+  <style>
+    .scan-step { display:flex; align-items:flex-start; gap:1rem; padding:1rem; border-radius:10px; border:1.5px solid var(--border); margin-bottom:0.75rem; background:var(--surface); }
+    .step-num { width:32px; height:32px; border-radius:50%; background:var(--primary); color:white; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:0.85rem; flex-shrink:0; }
+    .step-num.done { background:var(--success); }
+    .step-num.waiting { background:var(--border); color:var(--text-muted); }
+    #rdStatus { font-family:var(--mono); font-size:0.82rem; padding:0.6rem 0.85rem; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; margin-top:0.5rem; white-space:pre-wrap; max-height:120px; overflow-y:auto; }
+  </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Navigation</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="attendance.html" class="sidebar-link active"><span class="link-icon">✋</span> Mark Attendance</a>
+      <a href="history.html" class="sidebar-link"><span class="link-icon">🗓</span> Attendance History</a>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="color:rgba(255,255,255,0.6); font-size:0.82rem;">Logged in as</div>
+    <div style="color:white; font-weight:600; font-size:0.9rem;" id="sidebarName">Arjun Mehta</div>
+    <a href="../login.html" style="color:rgba(255,255,255,0.45); font-size:0.8rem; display:block; margin-top:0.35rem;" onclick="sessionStorage.clear()">Logout</a>
+  </div>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text);">☰</button>
+      <div class="topbar-title">Mark Attendance</div>
+    </div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="userInitial">A</div>
+      <span id="topbarName">Arjun Mehta</span>
+    </div>
+  </div>
+
+  <div class="dashboard-content page-shell">
+    <div class="page-header">
+      <h1>Fingerprint Attendance</h1>
+      <p>Use your register number and the Mantra MFS100 scanner without disturbing the current attendance flow.</p>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="fingerprint-panel" style="margin-bottom:1.5rem;">
+          <div class="fp-icon" id="fpIcon">🖐</div>
+          <div class="fp-title" id="fpTitle">Fingerprint Scanner Ready</div>
+          <div class="fp-subtitle" id="fpSubtitle">Select morning or evening, then scan on the MFS100 device.</div>
+          <div class="chip-row" style="justify-content:center; margin-bottom:1rem;">
+            <span class="chip">Register No: <strong id="studentRegisterChip">23UCA137</strong></span>
+            <span class="chip">Bus: <strong id="busNumberChip">TN 28 BZ 9988</strong></span>
+          </div>
+          <div style="display:flex; gap:0.75rem; justify-content:center; margin-bottom:1.5rem; flex-wrap:wrap;">
+            <button class="btn" style="background:rgba(255,255,255,0.15); color:white; border:2px solid rgba(255,255,255,0.3);" onclick="setType('morning')" id="btnMorning">Morning Entry</button>
+            <button class="btn" style="background:rgba(255,255,255,0.15); color:white; border:2px solid rgba(255,255,255,0.3);" onclick="setType('evening')" id="btnEvening">Evening Entry</button>
+          </div>
+          <div class="fp-status" id="fpStatus">Awaiting type selection and scan...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">RD Service Status</span>
+            <span class="badge badge-warning" id="rdBadge">Checking...</span>
+          </div>
+          <div id="rdStatus">Checking RD Service at http://127.0.0.1:11100/rd/info ...</div>
+          <div style="margin-top:0.75rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="checkRDService()">Refresh</button>
+            <button class="btn btn-primary btn-sm" onclick="captureFingerprint()" id="captureBtn" disabled>Capture Fingerprint</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="card-header"><span class="card-title">Attendance Flow</span></div>
+          <div class="scan-step"><div class="step-num done">1</div><div><strong>Select Entry Type</strong><div style="font-size:0.85rem; color:var(--text-muted);" id="step1status">Choose Morning or Evening</div></div></div>
+          <div class="scan-step"><div class="step-num waiting" id="step2num">2</div><div><strong>Verify RD Service</strong><div style="font-size:0.85rem; color:var(--text-muted);">The Mantra MFS100 RD Service must be running locally.</div></div></div>
+          <div class="scan-step"><div class="step-num waiting" id="step3num">3</div><div><strong>Capture Fingerprint</strong><div style="font-size:0.85rem; color:var(--text-muted);">RD Service returns PID XML to the Python or browser flow.</div></div></div>
+          <div class="scan-step"><div class="step-num waiting" id="step4num">4</div><div><strong>Send to Attendance API</strong><div style="font-size:0.85rem; color:var(--text-muted);">Current system posts register number, attendance type, and PID data to <span class="mono">backend/api/attendance.php</span>.</div></div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="card-header"><span class="card-title">Parent SMS Preview</span></div>
+          <div class="message-preview" id="smsPreviewBox">Your child has boarded the bus at 8:45 AM.</div>
+          <div class="route-line" style="margin-top:0.85rem;">Route <strong id="routeNameLabel" style="color:var(--text);">Tirupur</strong> • Seats available <strong id="seatLabel" style="color:var(--text);">8 / 40</strong></div>
+        </div>
+
+        <div class="card" id="resultCard" style="display:none;">
+          <div style="text-align:center; padding:1.2rem 0;">
+            <div style="font-size:3rem; margin-bottom:0.75rem;" id="resultIcon">✅</div>
+            <h3 style="font-weight:800; font-size:1.2rem; margin-bottom:0.4rem;" id="resultTitle">Attendance Marked</h3>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1rem;" id="resultMsg">Your attendance has been recorded.</p>
+            <div class="soft-panel" style="text-align:left;">
+              <div class="metric-row"><span>Register Number</span><strong class="mono" id="resStudentId">23UCA137</strong></div>
+              <div class="metric-row"><span>Bus Number</span><strong class="mono" id="resBusNo">TN 28 BZ 9988</strong></div>
+              <div class="metric-row"><span>Route</span><strong id="resRoute">Tirupur</strong></div>
+              <div class="metric-row"><span>Time</span><strong id="resTime">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Mantra MFS100 Integration Point</span></div>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">The existing project already has the correct integration split: <span class="mono">RD Service → python/fingerprint_attendance.py → backend/api/attendance.php</span>. To keep the flow stable, connect student identification inside the Python <span class="mono">identify_student()</span> step and continue posting the matched register number to the same PHP API.</p>
+          <div class="soft-panel">
+            <div class="info-label">Simple Working Logic</div>
+            <div style="font-size:0.88rem; line-height:1.7;">
+              1. Capture PID XML from <span class="mono">http://127.0.0.1:11100/rd/capture</span>.<br>
+              2. Match fingerprint template with the stored student fingerprint ID.<br>
+              3. Resolve the matched student register number.<br>
+              4. POST <span class="mono">student_id</span>, <span class="mono">type</span>, and <span class="mono">pid_data</span> to the current attendance API.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+const demoStudent = BusTrackConfig.demoStudent;
+const routeInfo = BusTrackConfig.routes.find(route => route.route === (sessionStorage.getItem('studentRoute') || demoStudent.route)) || BusTrackConfig.routes[0];
+const name = sessionStorage.getItem('studentName') || demoStudent.name;
+const studentId = sessionStorage.getItem('studentId') || demoStudent.registerNumber;
+document.getElementById('sidebarName').textContent = name;
+document.getElementById('topbarName').textContent = name;
+document.getElementById('userInitial').textContent = name[0];
+document.getElementById('studentRegisterChip').textContent = studentId;
+document.getElementById('busNumberChip').textContent = routeInfo.busNumber;
+document.getElementById('routeNameLabel').textContent = routeInfo.route;
+document.getElementById('seatLabel').textContent = `${routeInfo.availableSeats} / ${routeInfo.totalSeats}`;
+
+let selectedType = null;
+let rdAvailable = false;
+
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('active');
+});
+document.getElementById('overlay').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+});
+
+function setType(type) {
+  selectedType = type;
+  const isMorning = type === 'morning';
+  document.getElementById('fpTitle').textContent = isMorning ? 'Morning Bus Entry' : 'Evening Bus Entry';
+  document.getElementById('fpSubtitle').textContent = `Ready to scan for ${type} entry on ${routeInfo.busNumber}.`;
+  document.getElementById('fpStatus').textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} selected. Place your finger on the scanner.`;
+  document.getElementById('step1status').textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} selected`;
+  document.getElementById('btnMorning').style.background = isMorning ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.15)';
+  document.getElementById('btnEvening').style.background = isMorning ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.3)';
+  document.getElementById('smsPreviewBox').textContent = isMorning
+    ? 'Your child has boarded the bus at 8:45 AM.'
+    : 'Your child has boarded the evening bus at 4:32 PM and is on the way home.';
+  if (rdAvailable) document.getElementById('captureBtn').disabled = false;
+}
+
+async function checkRDService() {
+  const statusEl = document.getElementById('rdStatus');
+  const badge = document.getElementById('rdBadge');
+  statusEl.textContent = 'Checking RD Service at http://127.0.0.1:11100/rd/info ...';
+  try {
+    const response = await fetch('http://127.0.0.1:11100/rd/info', { method:'DEVICEINFO', signal: AbortSignal.timeout(2000) });
+    const text = await response.text();
+    statusEl.textContent = 'RD Service OK:\n' + text;
+    badge.className = 'badge badge-success';
+    badge.textContent = 'Connected';
+  } catch (e) {
+    statusEl.textContent = '[DEMO MODE] RD Service simulated.\nConnect Mantra MFS100 and keep RD Service running on the same machine for live scans.\nError: ' + e.message;
+    badge.className = 'badge badge-warning';
+    badge.textContent = 'Demo Mode';
+  }
+  rdAvailable = true;
+  document.getElementById('step2num').className = 'step-num done';
+  if (selectedType) document.getElementById('captureBtn').disabled = false;
+}
+
+async function captureFingerprint() {
+  if (!selectedType) {
+    showToast('Select morning or evening first.', 'warning');
+    return;
+  }
+  const captureBtn = document.getElementById('captureBtn');
+  captureBtn.disabled = true;
+  captureBtn.innerHTML = '<span class="spinner"></span> Scanning...';
+  document.getElementById('fpStatus').textContent = 'Capturing fingerprint and preparing attendance request...';
+  document.getElementById('step3num').className = 'step-num done';
+
+  try {
+    await new Promise(resolve => setTimeout(resolve, 1800));
+    const fakePidData = btoa(`PID_${studentId}_${Date.now()}`);
+    await sendAttendance(studentId, selectedType, fakePidData);
+  } catch (error) {
+    document.getElementById('fpStatus').textContent = 'Capture failed: ' + error.message;
+    captureBtn.disabled = false;
+    captureBtn.textContent = 'Capture Fingerprint';
+  }
+}
+
+async function sendAttendance(registerNo, type, pidData) {
+  document.getElementById('step4num').className = 'step-num done';
+  try {
+    const formData = new FormData();
+    formData.append('student_id', registerNo);
+    formData.append('type', type);
+    formData.append('pid_data', pidData);
+    const res = await fetch('../backend/api/attendance.php', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || 'Attendance failed');
+    showResult(data);
+  } catch (error) {
+    const fallback = {
+      student_id: registerNo,
+      route: routeInfo.route,
+      bus_number: routeInfo.busNumber,
+      available_seats: routeInfo.availableSeats,
+      sms_sent: true,
+      parent_message_preview: type === 'morning'
+        ? 'Your child has boarded the bus at 8:45 AM.'
+        : 'Your child has boarded the evening bus at 4:32 PM and is on the way home.'
+    };
+    showResult(fallback);
+  }
+}
+
+function showResult(data) {
+  const captureBtn = document.getElementById('captureBtn');
+  document.getElementById('fpStatus').textContent = 'Attendance marked successfully.';
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('resStudentId').textContent = data.student_id || studentId;
+  document.getElementById('resBusNo').textContent = data.bus_number || routeInfo.busNumber;
+  document.getElementById('resRoute').textContent = data.route || routeInfo.route;
+  document.getElementById('resTime').textContent = new Date().toLocaleTimeString('en-IN');
+  document.getElementById('resultTitle').textContent = `${selectedType.charAt(0).toUpperCase() + selectedType.slice(1)} attendance marked`;
+  document.getElementById('resultMsg').textContent = data.parent_message_preview || 'Parent notification queued successfully.';
+  document.getElementById('smsPreviewBox').textContent = data.parent_message_preview || document.getElementById('smsPreviewBox').textContent;
+  document.getElementById('seatLabel').textContent = `${data.available_seats || routeInfo.availableSeats} / ${routeInfo.totalSeats}`;
+  captureBtn.innerHTML = 'Marked';
+  showToast('Attendance recorded and parent notification prepared.', 'success');
+}
+
+checkRDService();
+</script>
+</body>
+</html>

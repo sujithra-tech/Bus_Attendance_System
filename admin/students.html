@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Students - BusTrack Admin</title>
+  <link rel="stylesheet" href="../public/css/style.css"/>
+  <style>
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:white; border-radius:var(--radius-lg); padding:2rem; width:100%; max-width:520px; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="s-icon">🚌</div>BusTrack Admin</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Management</div>
+      <a href="dashboard.html" class="sidebar-link"><span class="link-icon">📊</span> Dashboard</a>
+      <a href="students.html" class="sidebar-link active"><span class="link-icon">👥</span> Students</a>
+      <a href="attendance.html" class="sidebar-link"><span class="link-icon">📋</span> Attendance Report</a>
+    </div>
+  </nav>
+</aside>
+
+<div class="dashboard-main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="sidebarToggle" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text);">☰</button>
+      <div class="topbar-title">Student Management</div>
+    </div>
+    <div class="topbar-user"><div class="user-avatar">AD</div><span>Administrator</span></div>
+  </div>
+
+  <div class="dashboard-content page-shell">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+      <div><h1>Manage Students</h1><p>Use register numbers, route names, and mapped bus numbers consistently across the system.</p></div>
+      <button class="btn btn-primary" onclick="document.getElementById('addModal').classList.add('open')">Add Student</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+        <input type="text" class="form-control" id="searchBox" placeholder="Search name, register number, route, or bus number" style="max-width:320px;margin-bottom:0;" oninput="renderStudents()" />
+        <select class="form-control" id="routeFilter" style="max-width:180px;margin-bottom:0;" onchange="renderStudents()"></select>
+        <button class="btn btn-secondary" onclick="showToast('Export is ready for backend wiring.', 'info')">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Register No</th><th>Name</th><th>Class</th><th>Route</th><th>Bus Number</th><th>Start</th><th>End</th><th>Parent Phone</th></tr>
+          </thead>
+          <tbody id="studentsList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addModal" onclick="closeIfOverlay(event,'addModal')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h2 style="font-weight:800;font-size:1.2rem;">Add New Student</h2>
+      <button onclick="document.getElementById('addModal').classList.remove('open')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);">×</button>
+    </div>
+    <div id="addAlert"></div>
+    <div class="form-group"><label class="form-label">Student Register Number *</label><input type="text" id="newId" class="form-control" placeholder="e.g. 23UCA137" /></div>
+    <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="newName" class="form-control" placeholder="e.g. Ramesh Gupta" /></div>
+    <div class="form-group"><label class="form-label">Class / Section</label><input type="text" id="newClass" class="form-control" placeholder="e.g. 10-A" /></div>
+    <div class="form-group"><label class="form-label">Route</label><select class="form-control" id="newRoute"></select></div>
+    <div class="form-group"><label class="form-label">Parent Phone *</label><input type="tel" id="newPhone" class="form-control" placeholder="+91 98765 43210" /></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" id="newPass" class="form-control" placeholder="Default: student123" /></div>
+    <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('addModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="addStudent()">Add Student</button>
+    </div>
+  </div>
+</div>
+
+<script src="../public/js/main.js"></script>
+<script>
+const studentRows = [
+  { registerNo: '23UCA137', name: 'Arjun Mehta', className: '10-A', route: 'Tirupur', phone: '+91 98765 43210' },
+  { registerNo: '23UCS118', name: 'Priya Sharma', className: '9-B', route: 'Padiyur', phone: '+91 87654 32109' },
+  { registerNo: '23UCA142', name: 'Ravi Kumar', className: '8-C', route: 'Tirupur', phone: '+91 76543 21098' },
+  { registerNo: '23UCS121', name: 'Anjali Patel', className: '11-A', route: 'Avinashi', phone: '+91 65432 10987' }
+];
+
+document.getElementById('sidebarToggle').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('active');});
+document.getElementById('overlay').addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('active');});
+
+function closeIfOverlay(e,id){if(e.target===e.currentTarget)document.getElementById(id).classList.remove('open');}
+
+function populateFilters() {
+  const routeOptions = ['<option value="">All Routes</option>'].concat(BusTrackConfig.routes.map(route => `<option value="${route.route}">${route.route}</option>`));
+  document.getElementById('routeFilter').innerHTML = routeOptions.join('');
+  document.getElementById('newRoute').innerHTML = BusTrackConfig.routes.map(route => `<option value="${route.route}">${route.route} - ${route.busNumber}</option>`).join('');
+}
+
+function renderStudents() {
+  const search = document.getElementById('searchBox').value.trim().toLowerCase();
+  const filter = document.getElementById('routeFilter').value;
+  const filtered = studentRows.filter(student => {
+    const routeInfo = BusTrackConfig.routes.find(route => route.route === student.route);
+    const haystack = `${student.registerNo} ${student.name} ${student.route} ${(routeInfo && routeInfo.busNumber) || ''}`.toLowerCase();
+    return (!filter || student.route === filter) && (!search || haystack.includes(search));
+  });
+
+  document.getElementById('studentsList').innerHTML = filtered.map(student => {
+    const routeInfo = BusTrackConfig.routes.find(route => route.route === student.route) || {};
+    return `
+      <tr>
+        <td class="mono">${student.registerNo}</td>
+        <td><strong>${student.name}</strong></td>
+        <td>${student.className}</td>
+        <td>${student.route}</td>
+        <td class="mono">${routeInfo.busNumber || '--'}</td>
+        <td>${routeInfo.startPoint || '--'}</td>
+        <td>${routeInfo.endPoint || '--'}</td>
+        <td class="mono">${student.phone}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function addStudent() {
+  const id = document.getElementById('newId').value.trim();
+  const name = document.getElementById('newName').value.trim();
+  const route = document.getElementById('newRoute').value;
+  const phone = document.getElementById('newPhone').value.trim();
+  if (!id || !name || !phone) {
+    document.getElementById('addAlert').innerHTML = '<div class="alert alert-danger">Register number, student name, and parent phone are required.</div>';
+    return;
+  }
+  studentRows.push({ registerNo: id, name, className: document.getElementById('newClass').value.trim() || '--', route, phone });
+  document.getElementById('addModal').classList.remove('open');
+  renderStudents();
+  showToast(`Student ${name} added successfully.`, 'success');
+}
+
+populateFilters();
+renderStudents();
+</script>
+</body>
+</html>
